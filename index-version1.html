@@ -205,34 +205,6 @@
         </button>
       </div>
 
-      <!-- Collapsible Go Snippet -->
-      <details class="group rounded-xl border border-slate-200 bg-slate-50/70">
-        <summary class="cursor-pointer select-none px-4 py-3 text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-between">
-          <span>ดูโค้ด Go ที่แก้ให้รองรับทศนิยม (float64)</span>
-          <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-          </svg>
-        </summary>
-        <div class="px-4 pb-4">
-          <pre class="overflow-x-auto rounded-lg bg-slate-900 text-slate-100 p-3 text-xs leading-relaxed"><code>package main
-
-import "fmt"
-
-const (
-	newSalary float64 = 10500
-	oldSalary float64 = 10000
-)
-
-func main() {
-	if oldSalary == 0 {
-		fmt.Println("oldSalary must be greater than 0")
-		return
-	}
-	rs := (newSalary - oldSalary) * 100 / oldSalary
-	fmt.Printf("Your promotion salary this year is up: %.2f%%\n", rs)
-}</code></pre>
-        </div>
-      </details>
     </div>
   </main>
 
