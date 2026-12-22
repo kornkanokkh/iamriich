@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เครื่องคำนวณเงินเดือนขึ้น (%)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: "Inter", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased flex flex-col items-center justify-center p-4 sm:p-6">
+  <main class="w-full max-w-lg bg-white rounded-2xl shadow-lg shadow-slate-200/70 border border-slate-100 overflow-hidden">
+    <!-- Header -->
+    <div class="bg-gradient-to-br from-emerald-600 to-teal-700 px-6 py-6 text-white">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">คำนวณเงินเดือนขึ้น</h1>
+          <p class="text-emerald-100 text-sm mt-1">กรอกตัวเลขแล้วดูเปอร์เซ็นต์และส่วนต่างได้ทันที</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-5m5 0v5" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-6 space-y-6">
+      <!-- Mode Tabs -->
+      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl" role="tablist" aria-label="โหมดการคำนวณ">
+        <button
+          id="tab-salary"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          class="py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm"
+        >
+          หา % เงินขึ้น
+        </button>
+        <button
+          id="tab-percent"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          class="py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900"
+        >
+          คิดจาก % ที่ขึ้น
+        </button>
+      </div>
+
+      <!-- Inputs -->
+      <div class="space-y-4">
+        <div>
+          <label for="old-salary" class="block text-sm font-medium text-slate-700 mb-1.5">
+            เงินเดือนเดิม (บาท/เดือน)
+          </label>
+          <div class="relative">
+            <input
+              id="old-salary"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="any"
+              value="10000"
+              placeholder="เช่น 10000"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 pr-14 text-lg font-semibold text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition"
+            />
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-slate-400 font-medium">บาท</span>
+          </div>
+        </div>
+
+        <!-- Mode 1: New Salary -->
+        <div id="panel-salary">
+          <label for="new-salary" class="block text-sm font-medium text-slate-700 mb-1.5">
+            เงินเดือนใหม่ (บาท/เดือน)
+          </label>
+          <div class="relative">
+            <input
+              id="new-salary"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="any"
+              value="10500"
+              placeholder="เช่น 10500"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 pr-14 text-lg font-semibold text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition"
+            />
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-slate-400 font-medium">บาท</span>
+          </div>
+        </div>
+
+        <!-- Mode 2: Percent Raise -->
+        <div id="panel-percent" class="hidden space-y-3">
+          <label for="raise-percent" class="block text-sm font-medium text-slate-700">
+            เปอร์เซ็นต์ที่ปรับขึ้น (%)
+          </label>
+          <div class="relative">
+            <input
+              id="raise-percent"
+              type="number"
+              inputmode="decimal"
+              step="any"
+              value="5"
+              placeholder="เช่น 5"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 pr-12 text-lg font-semibold text-slate-900 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition"
+            />
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-slate-400 font-medium">%</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-preset="3" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition">+3%</button>
+            <button type="button" data-preset="5" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition">+5%</button>
+            <button type="button" data-preset="7" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition">+7%</button>
+            <button type="button" data-preset="10" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition">+10%</button>
+            <button type="button" data-preset="15" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition">+15%</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Card -->
+      <div id="result-card" class="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-5 transition-colors">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p id="result-label" class="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+              เงินเดือนขึ้นทั้งหมด
+            </p>
+            <p id="result-main" class="text-4xl font-bold text-emerald-700 mt-1 tabular-nums">
+              +5.00%
+            </p>
+          </div>
+          <button
+            id="copy-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 active:scale-95 transition shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            คัดลอกผล
+          </button>
+        </div>
+
+        <p id="result-warning" class="hidden mt-3 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2"></p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5 pt-4 border-t border-emerald-200/70">
+          <div>
+            <p class="text-xs text-slate-500">ส่วนต่าง/เดือน</p>
+            <p id="diff-month" class="text-sm sm:text-base font-bold text-slate-900 mt-0.5 tabular-nums">+500 ฿</p>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500">ส่วนต่าง/ปี (×12)</p>
+            <p id="diff-year" class="text-sm sm:text-base font-bold text-slate-900 mt-0.5 tabular-nums">+6,000 ฿</p>
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <p id="extra-label" class="text-xs text-slate-500">เงินเดือนใหม่</p>
+            <p id="extra-value" class="text-sm sm:text-base font-bold text-slate-900 mt-0.5 tabular-nums">10,500 ฿</p>
+          </div>
+        </div>
+
+        <!-- Simple Visual Comparison Bar -->
+        <div class="mt-5 space-y-2">
+          <div>
+            <div class="flex justify-between text-xs text-slate-500 mb-1">
+              <span>เดิม</span>
+              <span id="bar-old-label" class="tabular-nums">10,000 ฿</span>
+            </div>
+            <div class="h-2.5 w-full rounded-full bg-white/80 overflow-hidden">
+              <div id="bar-old" class="h-full rounded-full bg-slate-400 transition-all duration-300" style="width: 95.2%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-slate-600 font-medium mb-1">
+              <span>ใหม่</span>
+              <span id="bar-new-label" class="tabular-nums">10,500 ฿</span>
+            </div>
+            <div class="h-2.5 w-full rounded-full bg-white/80 overflow-hidden">
+              <div id="bar-new" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center justify-between gap-3">
+        <p class="text-xs text-slate-400">สูตร: (ใหม่ − เดิม) ÷ เดิม × 100</p>
+        <button
+          id="reset-btn"
+          type="button"
+          class="text-xs font-semibold text-slate-500 hover:text-slate-800 transition"
+        >
+          รีเซ็ตค่าตัวอย่าง
+        </button>
+      </div>
+
+      <!-- Collapsible Go Snippet -->
+      <details class="group rounded-xl border border-slate-200 bg-slate-50/70">
+        <summary class="cursor-pointer select-none px-4 py-3 text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-between">
+          <span>ดูโค้ด Go ที่แก้ให้รองรับทศนิยม (float64)</span>
+          <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </summary>
+        <div class="px-4 pb-4">
+          <pre class="overflow-x-auto rounded-lg bg-slate-900 text-slate-100 p-3 text-xs leading-relaxed"><code>package main
+
+import "fmt"
+
+const (
+	newSalary float64 = 10500
+	oldSalary float64 = 10000
+)
+
+func main() {
+	if oldSalary == 0 {
+		fmt.Println("oldSalary must be greater than 0")
+		return
+	}
+	rs := (newSalary - oldSalary) * 100 / oldSalary
+	fmt.Printf("Your promotion salary this year is up: %.2f%%\n", rs)
+}</code></pre>
+        </div>
+      </details>
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"
+  >
+    คัดลอกผลลัพธ์แล้ว
+  </div>
+
+  <script>
+    const state = {
+      mode: "salary", // "salary" | "percent"
+      oldSalary: 10000,
+      newSalary: 10500,
+      raisePercent: 5,
+    };
+
+    const el = {
+      tabSalary: document.getElementById("tab-salary"),
+      tabPercent: document.getElementById("tab-percent"),
+      panelSalary: document.getElementById("panel-salary"),
+      panelPercent: document.getElementById("panel-percent"),
+      oldSalary: document.getElementById("old-salary"),
+      newSalary: document.getElementById("new-salary"),
+      raisePercent: document.getElementById("raise-percent"),
+      resultCard: document.getElementById("result-card"),
+      resultLabel: document.getElementById("result-label"),
+      resultMain: document.getElementById("result-main"),
+      resultWarning: document.getElementById("result-warning"),
+      diffMonth: document.getElementById("diff-month"),
+      diffYear: document.getElementById("diff-year"),
+      extraLabel: document.getElementById("extra-label"),
+      extraValue: document.getElementById("extra-value"),
+      barOld: document.getElementById("bar-old"),
+      barNew: document.getElementById("bar-new"),
+      barOldLabel: document.getElementById("bar-old-label"),
+      barNewLabel: document.getElementById("bar-new-label"),
+      copyBtn: document.getElementById("copy-btn"),
+      resetBtn: document.getElementById("reset-btn"),
+      toast: document.getElementById("toast"),
+      presetBtns: Array.from(document.querySelectorAll(".preset-btn")),
+    };
+
+    let toastTimer = null;
+
+    function formatMoney(num) {
+      if (!Number.isFinite(num)) return "0";
+      const hasDecimals = Math.abs(num % 1) > 0.0001;
+      return num.toLocaleString("th-TH", {
+        minimumFractionDigits: hasDecimals ? 2 : 0,
+        maximumFractionDigits: 2,
+      });
+    }
+
+    function formatSignedMoney(num) {
+      if (!Number.isFinite(num)) return "0 ฿";
+      const sign = num > 0 ? "+" : num < 0 ? "−" : "";
+      return `${sign}${formatMoney(Math.abs(num))} ฿`;
+    }
+
+    function formatSignedPercent(num) {
+      if (!Number.isFinite(num)) return "0.00%";
+      const sign = num > 0 ? "+" : num < 0 ? "−" : "";
+      return `${sign}${Math.abs(num).toFixed(2)}%`;
+    }
+
+    function parseNum(value) {
+      const cleaned = String(value).replace(/,/g, "").trim();
+      if (cleaned === "") return NaN;
+      return Number(cleaned);
+    }
+
+    function setTheme(kind) {
+      const cardClasses = {
+        up: ["border-emerald-100", "bg-emerald-50/70"],
+        down: ["border-rose-100", "bg-rose-50/70"],
+        flat: ["border-slate-200", "bg-slate-50"],
+      };
+      const textClasses = {
+        up: "text-emerald-700",
+        down: "text-rose-700",
+        flat: "text-slate-700",
+      };
+      const barClasses = {
+        up: "bg-emerald-500",
+        down: "bg-rose-500",
+        flat: "bg-slate-500",
+      };
+
+      el.resultCard.classList.remove(
+        "border-emerald-100", "bg-emerald-50/70",
+        "border-rose-100", "bg-rose-50/70",
+        "border-slate-200", "bg-slate-50"
+      );
+      el.resultCard.classList.add(...cardClasses[kind]);
+
+      el.resultLabel.classList.remove("text-emerald-700", "text-rose-700", "text-slate-700");
+      el.resultLabel.classList.add(textClasses[kind]);
+
+      el.resultMain.classList.remove("text-emerald-700", "text-rose-700", "text-slate-700");
+      el.resultMain.classList.add(textClasses[kind]);
+
+      el.barNew.classList.remove("bg-emerald-500", "bg-rose-500", "bg-slate-500");
+      el.barNew.classList.add(barClasses[kind]);
+    }
+
+    function updatePresetHighlight() {
+      el.presetBtns.forEach((btn) => {
+        const presetVal = Number(btn.dataset.preset);
+        const active = Number.isFinite(state.raisePercent) && Math.abs(state.raisePercent - presetVal) < 0.0001;
+        btn.className = active
+          ? "preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition"
+          : "preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition";
+      });
+    }
+
+    function render() {
+      const oldVal = state.oldSalary;
+      const validOld = Number.isFinite(oldVal) && oldVal > 0;
+
+      if (state.mode === "salary") {
+        el.tabSalary.setAttribute("aria-selected", "true");
+        el.tabPercent.setAttribute("aria-selected", "false");
+        el.tabSalary.className = "py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm";
+        el.tabPercent.className = "py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+        el.panelSalary.classList.remove("hidden");
+        el.panelPercent.classList.add("hidden");
+      } else {
+        el.tabSalary.setAttribute("aria-selected", "false");
+        el.tabPercent.setAttribute("aria-selected", "true");
+        el.tabPercent.className = "py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm";
+        el.tabSalary.className = "py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+        el.panelSalary.classList.add("hidden");
+        el.panelPercent.classList.remove("hidden");
+      }
+
+      updatePresetHighlight();
+
+      if (!validOld) {
+        setTheme("flat");
+        el.resultLabel.textContent = "รอข้อมูลเงินเดือนเดิม";
+        el.resultMain.textContent = "—";
+        el.diffMonth.textContent = "—";
+        el.diffYear.textContent = "—";
+        el.extraLabel.textContent = state.mode === "salary" ? "เงินเดือนใหม่" : "เปอร์เซ็นต์ที่ขึ้น";
+        el.extraValue.textContent = "—";
+        el.barOldLabel.textContent = "0 ฿";
+        el.barNewLabel.textContent = "0 ฿";
+        el.barOld.style.width = "0%";
+        el.barNew.style.width = "0%";
+        el.resultWarning.textContent = "กรุณากรอกเงินเดือนเดิมให้มากกว่า 0 บาทเพื่อคำนวณเปอร์เซ็นต์";
+        el.resultWarning.classList.remove("hidden");
+        return;
+      }
+
+      el.resultWarning.classList.add("hidden");
+
+      let newVal;
+      let percent;
+
+      if (state.mode === "salary") {
+        newVal = state.newSalary;
+        if (!Number.isFinite(newVal) || newVal < 0) {
+          setTheme("flat");
+          el.resultLabel.textContent = "รอข้อมูลเงินเดือนใหม่";
+          el.resultMain.textContent = "—";
+          el.diffMonth.textContent = "—";
+          el.diffYear.textContent = "—";
+          el.extraLabel.textContent = "เงินเดือนใหม่";
+          el.extraValue.textContent = "—";
+          el.barOldLabel.textContent = `${formatMoney(oldVal)} ฿`;
+          el.barNewLabel.textContent = "0 ฿";
+          el.barOld.style.width = "100%";
+          el.barNew.style.width = "0%";
+          return;
+        }
+        percent = ((newVal - oldVal) / oldVal) * 100;
+      } else {
+        percent = state.raisePercent;
+        if (!Number.isFinite(percent)) {
+          setTheme("flat");
+          el.resultLabel.textContent = "รอข้อมูลเปอร์เซ็นต์";
+          el.resultMain.textContent = "—";
+          el.diffMonth.textContent = "—";
+          el.diffYear.textContent = "—";
+          el.extraLabel.textContent = "เปอร์เซ็นต์ที่ขึ้น";
+          el.extraValue.textContent = "—";
+          el.barOldLabel.textContent = `${formatMoney(oldVal)} ฿`;
+          el.barNewLabel.textContent = "0 ฿";
+          el.barOld.style.width = "100%";
+          el.barNew.style.width = "0%";
+          return;
+        }
+        newVal = oldVal * (1 + percent / 100);
+        if (newVal < 0) newVal = 0;
+        percent = ((newVal - oldVal) / oldVal) * 100;
+      }
+
+      const diff = newVal - oldVal;
+      const diffYearly = diff * 12;
+
+      if (diff > 0.0001) {
+        setTheme("up");
+        el.resultLabel.textContent = state.mode === "salary" ? "เงินเดือนขึ้นทั้งหมด" : "เงินเดือนใหม่ที่ได้รับ";
+      } else if (diff < -0.0001) {
+        setTheme("down");
+        el.resultLabel.textContent = state.mode === "salary" ? "เงินเดือนลดลง" : "เงินเดือนใหม่ที่ได้รับ";
+      } else {
+        setTheme("flat");
+        el.resultLabel.textContent = state.mode === "salary" ? "เงินเดือนเท่าเดิม" : "เงินเดือนใหม่ที่ได้รับ";
+      }
+
+      if (state.mode === "salary") {
+        el.resultMain.textContent = formatSignedPercent(percent);
+        el.extraLabel.textContent = "เงินเดือนใหม่";
+        el.extraValue.textContent = `${formatMoney(newVal)} ฿`;
+      } else {
+        el.resultMain.textContent = `${formatMoney(newVal)} ฿`;
+        el.extraLabel.textContent = "เปอร์เซ็นต์ที่ปรับ";
+        el.extraValue.textContent = formatSignedPercent(percent);
+      }
+
+      el.diffMonth.textContent = formatSignedMoney(diff);
+      el.diffYear.textContent = formatSignedMoney(diffYearly);
+
+      const maxVal = Math.max(oldVal, newVal, 1);
+      el.barOldLabel.textContent = `${formatMoney(oldVal)} ฿`;
+      el.barNewLabel.textContent = `${formatMoney(newVal)} ฿`;
+      el.barOld.style.width = `${Math.max((oldVal / maxVal) * 100, 2)}%`;
+      el.barNew.style.width = `${Math.max((newVal / maxVal) * 100, 2)}%`;
+    }
+
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.remove("opacity-0");
+      el.toast.classList.add("opacity-100");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.toast.classList.remove("opacity-100");
+        el.toast.classList.add("opacity-0");
+      }, 1800);
+    }
+
+    function copyResult() {
+      const oldVal = state.oldSalary;
+      if (!Number.isFinite(oldVal) || oldVal <= 0) {
+        showToast("กรอกข้อมูลให้ครบก่อนคัดลอก");
+        return;
+      }
+      const newVal = state.mode === "salary" ? state.newSalary : Math.max(0, oldVal * (1 + state.raisePercent / 100));
+      if (!Number.isFinite(newVal)) {
+        showToast("กรอกข้อมูลให้ครบก่อนคัดลอก");
+        return;
+      }
+      const diff = newVal - oldVal;
+      const pct = (diff / oldVal) * 100;
+      const text = `เงินเดือนเดิม ${formatMoney(oldVal)} ฿ → ใหม่ ${formatMoney(newVal)} ฿ (${formatSignedPercent(pct)}, ${formatSignedMoney(diff)}/เดือน, ${formatSignedMoney(diff * 12)}/ปี)`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast("คัดลอกผลลัพธ์แล้ว"),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("คัดลอกผลลัพธ์แล้ว");
+      } catch (err) {
+        showToast("ไม่สามารถคัดลอกได้อัตโนมัติ");
+      }
+      document.body.removeChild(ta);
+    }
+
+    el.tabSalary.addEventListener("click", () => {
+      state.mode = "salary";
+      render();
+    });
+
+    el.tabPercent.addEventListener("click", () => {
+      state.mode = "percent";
+      render();
+    });
+
+    el.oldSalary.addEventListener("input", (e) => {
+      state.oldSalary = parseNum(e.target.value);
+      render();
+    });
+
+    el.newSalary.addEventListener("input", (e) => {
+      state.newSalary = parseNum(e.target.value);
+      render();
+    });
+
+    el.raisePercent.addEventListener("input", (e) => {
+      state.raisePercent = parseNum(e.target.value);
+      render();
+    });
+
+    el.presetBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = Number(btn.dataset.preset);
+        state.raisePercent = val;
+        el.raisePercent.value = String(val);
+        render();
+      });
+    });
+
+    el.copyBtn.addEventListener("click", copyResult);
+
+    el.resetBtn.addEventListener("click", () => {
+      state.oldSalary = 10000;
+      state.newSalary = 10500;
+      state.raisePercent = 5;
+      el.oldSalary.value = "10000";
+      el.newSalary.value = "10500";
+      el.raisePercent.value = "5";
+      render();
+      showToast("รีเซ็ตเป็นค่าตัวอย่างแล้ว");
+    });
+
+    render();
+  </script>
+</body>
+</html>
