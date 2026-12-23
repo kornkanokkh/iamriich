@@ -86,6 +86,75 @@
       animation: pulseRing 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
+    @keyframes celebrateButton {
+      0%, 100% { transform: scale(1) rotate(0); }
+      22% { transform: scale(1.18) rotate(-8deg); }
+      48% { transform: scale(0.94) rotate(6deg); }
+      72% { transform: scale(1.08) rotate(-3deg); }
+    }
+
+    @keyframes celebrateIcon {
+      0% { transform: rotate(0) scale(1); }
+      50% { transform: rotate(180deg) scale(1.5); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    @keyframes confettiBurst {
+      0% {
+        opacity: 0;
+        transform: translate3d(-50%, -50%, 0) scale(0.3) rotate(0);
+      }
+      12% { opacity: 1; }
+      100% {
+        opacity: 0;
+        transform: translate3d(calc(-50% + var(--x)), calc(-50% + var(--y)), 0) scale(0.8) rotate(var(--spin));
+      }
+    }
+
+    .celebrate-button-burst {
+      animation: celebrateButton 0.75s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .celebrate-icon-burst {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: celebrateIcon 0.85s ease-in-out;
+    }
+
+    .confetti-container {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 9px;
+      height: 15px;
+      border-radius: 2px;
+      background: var(--confetti-color);
+      animation: confettiBurst 1.35s cubic-bezier(0.12, 0.7, 0.4, 1) var(--delay) forwards;
+      will-change: transform, opacity;
+    }
+
+    .confetti-piece-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-ring,
+      .celebrate-button-burst,
+      .celebrate-icon-burst,
+      .confetti-piece {
+        animation-duration: 0.01ms !important;
+      }
+    }
+
     .nice-scroll::-webkit-scrollbar {
       width: 6px;
     }
@@ -587,6 +656,7 @@
     let salaryChart = null;
     let toastTimer = null;
     let pulseTimer = null;
+    let celebrationTimer = null;
 
     function formatMoney(num) {
       if (!Number.isFinite(num)) return "0";
@@ -638,7 +708,7 @@
       }, 1900);
     }
 
-    function triggerPulse() {
+    function triggerPulse(withConfetti = false) {
       if (pulseTimer) clearTimeout(pulseTimer);
       el.pulseOverlay.classList.remove("hidden");
       el.pulseOverlay.classList.add("flex");
@@ -647,11 +717,48 @@
       requestAnimationFrame(() => {
         ring.classList.add("pulse-ring");
       });
+      if (withConfetti) {
+        const colors = ["#34d399", "#22d3ee", "#fbbf24", "#fb7185", "#a78bfa"];
+        const particleCount = 28;
+        const container = document.createElement("div");
+        container.className = "confetti-container";
+
+        for (let i = 0; i < particleCount; i++) {
+          const particle = document.createElement("span");
+          const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.2;
+          const distance = 110 + Math.random() * 190;
+          particle.className = i % 3 === 0 ? "confetti-piece confetti-piece-dot" : "confetti-piece";
+          particle.style.setProperty("--confetti-color", colors[i % colors.length]);
+          particle.style.setProperty("--x", `${Math.cos(angle) * distance}px`);
+          particle.style.setProperty("--y", `${Math.sin(angle) * distance}px`);
+          particle.style.setProperty("--spin", `${Math.random() * 720 - 360}deg`);
+          particle.style.setProperty("--delay", `${Math.random() * 100}ms`);
+          container.appendChild(particle);
+        }
+
+        el.pulseOverlay.querySelector(".confetti-container")?.remove();
+        el.pulseOverlay.appendChild(container);
+        setTimeout(() => container.remove(), 1450);
+
+        const celebrateIcon = el.celebrateBtn.querySelector("svg");
+        el.celebrateBtn.classList.remove("celebrate-button-burst");
+        celebrateIcon?.classList.remove("celebrate-icon-burst");
+        void el.celebrateBtn.offsetWidth;
+        el.celebrateBtn.classList.add("celebrate-button-burst");
+        celebrateIcon?.classList.add("celebrate-icon-burst");
+        if (celebrationTimer) clearTimeout(celebrationTimer);
+        celebrationTimer = setTimeout(() => {
+          el.celebrateBtn.classList.remove("celebrate-button-burst");
+          celebrateIcon?.classList.remove("celebrate-icon-burst");
+        }, 900);
+      }
+
       pulseTimer = setTimeout(() => {
         el.pulseOverlay.classList.add("hidden");
         el.pulseOverlay.classList.remove("flex");
         ring.classList.remove("pulse-ring");
-      }, 580);
+        el.pulseOverlay.querySelector(".confetti-container")?.remove();
+      }, withConfetti ? 1450 : 580);
     }
 
     function copyText(text, msg = "คัดลอกผลลัพธ์แล้ว") {
@@ -1090,7 +1197,7 @@
     // Events
     el.themeToggle.addEventListener("click", () => applyTheme(!state.dark));
     el.celebrateBtn.addEventListener("click", () => {
-      triggerPulse();
+      triggerPulse(true);
       showToast("🎉 I know you can do it without me!😀");
     });
 
